@@ -6,9 +6,7 @@ if (!preg_match('/^[a-zA-Z0-9_\-]{32,64}$/', $token)) {
     die('Invalid token format.');
 }
 
-// 1b. Browser timezone: the login below is done server-side, so the browser
-// never posts _timezone and Roundcube ('timezone' => 'auto') falls back to UTC.
-// Bounce through the browser once to read it, before the token is consumed.
+// https://github.com/stefanpejcic/OpenPanel/issues/1416
 if (!isset($_GET['tz'])) {
     $self = htmlspecialchars('?token=' . rawurlencode($token), ENT_QUOTES);
     echo '<!DOCTYPE html><html><head><meta charset="utf-8">'
