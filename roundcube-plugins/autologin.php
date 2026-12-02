@@ -6,6 +6,21 @@ if (!preg_match('/^[a-zA-Z0-9_\-]{32,64}$/', $token)) {
     die('Invalid token format.');
 }
 
+// 1b. Browser timezone: the login below is done server-side, so the browser
+// never posts _timezone and Roundcube ('timezone' => 'auto') falls back to UTC.
+// Bounce through the browser once to read it, before the token is consumed.
+if (!isset($_GET['tz'])) {
+    $self = htmlspecialchars('?token=' . rawurlencode($token), ENT_QUOTES);
+    echo '<!DOCTYPE html><html><head><meta charset="utf-8">'
+       . '<noscript><meta http-equiv="refresh" content="0;url=' . $self . '&amp;tz="></noscript>'
+       . '</head><body><script>'
+       . 'var tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";}catch(e){}'
+       . 'location.replace(' . json_encode('?token=' . rawurlencode($token) . '&tz=') . '+encodeURIComponent(tz));'
+       . '</script></body></html>';
+    exit;
+}
+$timezone = in_array($_GET['tz'], timezone_identifiers_list(), true) ? $_GET['tz'] : '';
+
 $token_file = '/tmp/wmt_' . $token;
 
 if (!file_exists($token_file)) {
@@ -64,6 +79,7 @@ curl_setopt($ch, CURLOPT_POSTFIELDS, http_build_query([
     '_task'   => 'login',
     '_action' => 'login',
     '_token'  => $csrf_token,
+    '_timezone' => $timezone ?: '_default_',
 ]));
 curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false);
 $response    = curl_exec($ch);
