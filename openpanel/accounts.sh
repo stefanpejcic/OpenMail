@@ -81,6 +81,20 @@ function _create_accounts() {
   fi
 
   _create_srs_exclude_map
+  _create_rspamd_owners
+}
+
+# Rspamd learns spam per OpenPanel user (openpanel/rspamd-bayes.conf), this tells it who has which domain.
+# Mailboxes run as their user, so the UID of any mailbox on the domain is the owner's.
+function _create_rspamd_owners() {
+  local OWNERS='/etc/rspamd/openpanel-owners'
+  [[ -d /etc/rspamd ]] || return 0
+
+  awk -F: '!/^#/ && $3 ~ /^[0-9]+$/ {
+    n = split(tolower($1), a, "@")
+    if (n == 2 && !(a[2] in seen)) { seen[a[2]] = 1; print a[2], $3 }
+  }' "${DOVECOT_USERDB_FILE}" >"${OWNERS}.tmp" && mv -f "${OWNERS}.tmp" "${OWNERS}"
+  chmod 644 "${OWNERS}"
 }
 
 # With ENABLE_SRS=1, postsrsd rewrites the envelope sender of every message not from SRS_DOMAINNAME,

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Moving mail to or from Junk pipes it into "rspamc learn_spam" or "learn_ham". Dovecot has the mailbox in USER,
+# with it the message goes to the spam database of the OpenPanel user who owns the mailbox.
+case "$* " in
+  *"learn_spam "*|*"learn_ham "*)
+    case "${USER:-}" in
+      *@*) exec /usr/bin/rspamc -d "$USER" "$@" ;;
+    esac ;;
+esac
+exec /usr/bin/rspamc "$@"

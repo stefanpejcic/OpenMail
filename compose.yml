@@ -12,7 +12,7 @@ services:
       - "993:993"     # IMAP4 (implicit TLS)
       - "110:110"     # POP3
       - "995:995"     # POP3 (with TLS)
-      - "11334:11334" # https://docker-mailserver.github.io/docker-mailserver/latest/config/security/rspamd/#web-interface
+      - "127.0.0.1:11334:11334" # Rspamd web interface, open it from OpenAdmin > Emails > Rspamd
     volumes:
       - /var/mail/:/var/mail/
       - ./docker-data/dms/mail-state/:/var/mail-state/
@@ -23,6 +23,8 @@ services:
       - /etc/openpanel/caddy/ssl/:/etc/openpanel/caddy/ssl/:ro # needed for SSL
       - ./openpanel/accounts.sh:/usr/local/bin/helpers/accounts.sh:ro
       - ./openpanel/utils.sh:/usr/local/bin/helpers/utils.sh:ro
+      - ./openpanel/rspamc:/usr/local/bin/rspamc:ro
+      - ./openpanel/rspamd-bayes.conf:/etc/rspamd/local.d/classifier-bayes.conf:ro
     restart: always
     stop_grace_period: 1m
     healthcheck:
